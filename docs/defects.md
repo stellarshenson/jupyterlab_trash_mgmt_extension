@@ -416,6 +416,13 @@ README, package metadata and the files a release publishes
   - log: 2026-10-13T22:42:27Z @kj added
   - log: 2026-10-13T22:42:41Z @kj found by review round 1 (architect); `.claude` was shipped before this change, `docs/` and `.playwright-mcp/` are new; ruled outside the review bar
   - log: 2026-10-28T21:05:20Z @kj closed
+- [x] `DEF-DIST-52-STALE-LAB` **lab served 1.1.32 and showed the removed result dialog** - MEDIUM; after Empty All Bins the removed result dialog with Cancel and Ok appeared again; cause: the installed wheel was 1.1.32, its static files dated 2026-11-18, so the fixes in 1.1.33 to 1.1.38 were not served; fix: make install BUMP=none and reload
+  - evidence: dist-info jupyterlab_trash_mgmt_extension-1.1.38; served static hashes 232.4a1470688c627a68.js and 672.a22c09a516a4c537.js equal the 1.1.38 wheel; no 'items deleted' text in the served bundle; reload load.extensions lists jupyterlab_trash_mgmt_extension added true
+  - repro: open the lab, Empty All Bins, accept - the result dialog with Ok appears
+  - test-tags: MANUAL
+  - root-cause: 2026-11-22T18:39:55Z @kj the wheel in /opt/conda was 1.1.32 and its static bundle predates 1.1.33
+  - log: 2026-11-22T18:39:55Z @kj added
+  - log: 2026-11-22T18:39:58Z @kj closed: fixed: deployed 1.1.38 to /opt/conda and reloaded the lab
 
 ## Spinner animation `MOTION`
 
