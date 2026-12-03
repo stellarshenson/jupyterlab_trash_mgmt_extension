@@ -2,6 +2,12 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.1.39] - 2026-12-03
+
+### Fixed
+
+- Empty All Bins and Clean Workspace leave nothing in the notification centre: the success toast still shows the deleted count for 3 seconds, and the notification is dismissed from the manager when the toast closes instead of staying listed and raising the bell count
+
 ## [1.1.38] - 2026-11-20
 
 ### Changed

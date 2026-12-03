@@ -1426,6 +1426,16 @@ test('an accepted Empty All Bins reports in a success notification', async ({
   await expect(toast).toHaveCount(1);
   await expect(toast).toContainText('3 items deleted');
   await expect(dialog(page)).toHaveCount(0);
+
+  // ACC-SCOPE-112-NOTIFY-EPHEMERAL: the success toast leaves nothing in the centre.
+  await expect(toast).toHaveCount(0, { timeout: 10000 });
+  await page.locator('.jp-Notification-Status').click();
+  await expect(page.locator('.jp-Notification-Center')).toBeVisible();
+  await expect(
+    page
+      .locator('.jp-Notification-Center .jp-Notification-List-Item')
+      .filter({ hasText: '3 items deleted' })
+  ).toHaveCount(0);
 });
 
 test("a band's trash button names its own source in the dialog", async ({

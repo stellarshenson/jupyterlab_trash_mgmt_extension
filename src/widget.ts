@@ -2845,7 +2845,10 @@ export class TrashWidget extends Widget {
         leftNoun
       );
     }
-    Notification.emit(message, 'success', { autoClose: 3000 });
+    // The auto-close hides the toast only and the centre counts the manager queue
+    const shownMs = 3000;
+    const id = Notification.emit(message, 'success', { autoClose: shownMs });
+    setTimeout(() => Notification.dismiss(id), shownMs);
   }
 
   /**

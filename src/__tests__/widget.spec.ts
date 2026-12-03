@@ -18,7 +18,7 @@ jest.mock('../request', () => ({ requestAPI: jest.fn() }));
 jest.mock('@jupyterlab/apputils', () => ({
   showDialog: jest.fn(),
   showErrorMessage: jest.fn(),
-  Notification: { emit: jest.fn() },
+  Notification: { emit: jest.fn(), dismiss: jest.fn() },
   Dialog: { cancelButton: jest.fn(), warnButton: jest.fn() }
 }));
 
@@ -419,6 +419,7 @@ beforeEach(() => {
   (showErrorMessage as jest.Mock).mockReset();
   (showDialog as jest.Mock).mockReset();
   (Notification.emit as jest.Mock).mockReset();
+  (Notification.emit as jest.Mock).mockReturnValue('notice-1');
   window.localStorage.clear();
 });
 
@@ -2346,9 +2347,15 @@ describe('trash sources', () => {
 
     // The run reports its per-source counts afterwards
     expect(showDialog).toHaveBeenCalledTimes(1);
-    const [message, type] = (Notification.emit as jest.Mock).mock.calls[0];
+    const [message, type, options] = (Notification.emit as jest.Mock).mock
+      .calls[0];
     expect(message).toBe('3 items deleted');
     expect(type).toBe('success');
+    expect(options).toEqual({ autoClose: 3000 });
+
+    expect(Notification.dismiss).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(3000);
+    expect(Notification.dismiss).toHaveBeenCalledWith('notice-1');
   });
 
   it('names the workspace root and posts scope workspace', async () => {
