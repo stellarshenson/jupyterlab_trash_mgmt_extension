@@ -2,6 +2,14 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.1.40] - 2026-12-16
+
+### Added
+
+- `jupyterlab-trash`, a command line that works directly on disk with no running lab: `info` reports the monitored trashes and their items, `restore` returns a file, folder or item inside a trashed folder to its original path, `delete` permanently removes a file or folder, `empty` empties one source or all, and `volume list`, `volume add` and `volume remove` manage the monitored volumes; every command's `--help` is written for an agent
+- The extension settings carry the `volumes` list of monitored locations, shown in the Settings Editor under Trash Management; it adds to `c.TrashManagement.locations` and the built-in trashes, a path in both is listed once, and a change is read on the next request without a server restart
+- An agent skill at `.agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md`, shipped in the wheel at `share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md`, tells an agent to read the CLI help first and how to name items, sources and volumes
+
 ## [1.1.39] - 2026-12-03
 
 ### Fixed

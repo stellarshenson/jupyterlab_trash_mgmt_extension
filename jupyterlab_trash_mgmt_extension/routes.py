@@ -14,6 +14,8 @@ from jupyter_server.base.handlers import APIHandler
 from jupyter_server.utils import url_path_join
 import tornado
 
+from .settings import merge_locations, read_volumes
+
 
 def get_trash_dir() -> Path:
     """Get the XDG trash directory path."""
@@ -397,6 +399,14 @@ def source_label(path, homes) -> str:
     return str(path)
 
 
+def location_label(location: str, index: int) -> str:
+    """The label of a monitored location: the first is WORKSPACE, later ones use source_label."""
+    if index == 0:
+        return LABEL_WORKSPACE
+    user_home = Path(os.path.abspath(os.path.expanduser('~')))
+    return source_label(Path(location), (user_home, user_home.resolve()))
+
+
 def source_candidates(locations=()) -> list[dict]:
     """Every possible trash source in display order, present or not.
 
@@ -449,7 +459,7 @@ def source_candidates(locations=()) -> list[dict]:
     uid = os.getuid()
     for index, location in enumerate(locations):
         top = Path(location)
-        label = LABEL_WORKSPACE if index == 0 else source_label(top, user_homes)
+        label = location_label(location, index)
         trashes = [top / f'.Trash-{uid}']
         try:
             mode = (top / '.Trash').lstat().st_mode
@@ -515,6 +525,43 @@ def existing_sources(locations=()) -> list[dict]:
         seen.add(identity)
         sources.append({**candidate, 'directory': directory})
     return sources
+
+
+def monitored_volumes(base_locations, settings_locations) -> list[dict]:
+    """Every monitored volume in display order: built-in trashes, then configured locations."""
+    xdg = next(c for c in source_candidates(base_locations) if c['id'] == 'xdg')
+    rows = [{
+        'label': xdg['label'],
+        'location': os.path.abspath(str(xdg['path'])),
+        'origin': 'base config',
+    }]
+    for source in existing_sources(base_locations):
+        if source['id'] == 'cache' or source['id'].startswith('home:'):
+            rows.append({
+                'label': source['label'],
+                'location': os.path.abspath(str(source['path'])),
+                'origin': 'base config',
+            })
+    base = merge_locations(base_locations, [])
+    base_set = set(base)
+    for index, location in enumerate(merge_locations(base_locations, settings_locations)):
+        rows.append({
+            'label': location_label(location, index),
+            'location': location,
+            'origin': 'base config' if location in base_set else 'extension settings',
+        })
+    return rows
+
+
+def current_locations(settings) -> list[str]:
+    """The base monitored locations plus the extension settings volumes read now."""
+    base = settings.get('trash_locations', [])
+    settings_dir = settings.get('trash_settings_dir')
+    if not settings_dir:
+        return base
+    root_dir = settings.get('trash_root_dir') or settings.get('server_root_dir') or os.getcwd()
+    volumes = resolve_locations(read_volumes(settings_dir), root_dir)
+    return merge_locations(base, volumes)
 
 
 def collect_sources(locations=()) -> list[dict]:
@@ -605,7 +652,7 @@ class TrashSourcesHandler(APIHandler):
     @tornado.web.authenticated
     async def get(self):
         sources = await tornado.ioloop.IOLoop.current().run_in_executor(
-            None, collect_sources, self.settings.get('trash_locations', [])
+            None, collect_sources, current_locations(self.settings)
         )
         self.finish(json.dumps(sources))
 
@@ -620,7 +667,7 @@ class TrashListHandler(APIHandler):
 
         status, body = await tornado.ioloop.IOLoop.current().run_in_executor(
             None, collect_source_listing, source, folder,
-            self.settings.get('trash_locations', [])
+            current_locations(self.settings)
         )
 
         if status is not None:
@@ -669,10 +716,9 @@ def restore_item(
     if dest.exists() or dest.is_symlink():
         return 409, {'error': f'Destination already exists: {original_path}'}
 
-    # Ensure parent directory exists
-    dest.parent.mkdir(parents=True, exist_ok=True)
-
     try:
+        # Ensure parent directory exists
+        dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(source), str(dest))
         # Only a top-level item has a trashinfo file of its own
         if '/' not in trash_path and info_file.exists():
@@ -702,7 +748,7 @@ class TrashRestoreHandler(APIHandler):
 
         status, body = await tornado.ioloop.IOLoop.current().run_in_executor(
             None, restore_item, trash_path, data.get('source'),
-            self.settings.get('trash_locations', [])
+            current_locations(self.settings)
         )
 
         if status is not None:
@@ -766,7 +812,7 @@ class TrashDeleteHandler(APIHandler):
 
         status, body = await tornado.ioloop.IOLoop.current().run_in_executor(
             None, delete_item, trash_path, data.get('source'),
-            self.settings.get('trash_locations', [])
+            current_locations(self.settings)
         )
 
         if status is not None:
@@ -986,7 +1032,7 @@ class TrashEmptyHandler(APIHandler):
 
         status, body = await tornado.ioloop.IOLoop.current().run_in_executor(
             None, empty_trash, scope, workspace_root,
-            self.settings.get('trash_locations', []), data.get('source')
+            current_locations(self.settings), data.get('source')
         )
 
         if status is not None:

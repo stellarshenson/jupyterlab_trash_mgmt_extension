@@ -1,0 +1,15 @@
+{
+  "title": "Trash Management",
+  "description": "Settings of the trash management panel: the monitored volumes whose trash folders are listed in addition to the built-in trash folders and c.TrashManagement.locations.",
+  "type": "object",
+  "properties": {
+    "volumes": {
+      "type": "array",
+      "title": "Monitored volumes",
+      "description": "Folders whose .Trash-<uid> or .Trash/<uid> trash folder is monitored, in addition to the XDG trash, the notebook root and c.TrashManagement.locations. '~' is expanded; a relative path resolves against the notebook root. A change is read on the next request; no server restart or config edit is needed.",
+      "items": { "type": "string" },
+      "default": []
+    }
+  },
+  "additionalProperties": false
+}

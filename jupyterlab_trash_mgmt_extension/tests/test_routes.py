@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from jupyterlab_trash_mgmt_extension import routes
+from jupyterlab_trash_mgmt_extension import routes, settings
 from jupyterlab_trash_mgmt_extension.routes import (
     clear_dir_sizes,
     collect_listing,
@@ -1019,3 +1019,129 @@ def test_empty_trash_keeps_the_trashinfo_of_an_entry_it_could_not_delete(
     assert body["deleted_count"] == 1
     assert stuck.exists() and stuck_info.exists()
     assert not sample_trash_file["info_path"].exists()
+
+
+def server_settings_file(server_app, tmp_path: Path) -> Path:
+    """The extension settings file under the server's isolated user-settings dir."""
+    directory = Path(server_app.web_app.settings["trash_settings_dir"])
+    assert directory.is_relative_to(tmp_path)
+    return settings.settings_path(directory)
+
+
+async def get_json(jp_fetch, endpoint: str) -> list | dict:
+    response = await jp_fetch(NAMESPACE, endpoint)
+    return json.loads(response.body)
+
+
+class TestSettingsVolumes:
+    """Volumes in the extension settings are read on each request."""
+
+    async def test_acc_cli_122_settings_volume_is_a_source_without_restart(
+        self, jp_fetch, jp_serverapp, tmp_path
+    ):
+        location = tmp_path / "volume"
+        trash = make_trash(location / f".Trash-{os.getuid()}")
+        add_trash_item(trash, "added.txt", str(location / "added.txt"), "abc")
+        path = server_settings_file(jp_serverapp, tmp_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"volumes": [str(location)]}))
+
+        sources = await get_json(jp_fetch, "sources")
+
+        matches = [source for source in sources if source["id"] == f"location:{trash}"]
+        assert len(matches) == 1
+        assert matches[0]["location"] == os.path.realpath(trash)
+        assert matches[0]["item_count"] == 1
+
+    async def test_acc_cli_123_settings_volume_removed_is_no_longer_a_source(
+        self, jp_fetch, jp_serverapp, tmp_path
+    ):
+        location = tmp_path / "volume"
+        trash = make_trash(location / f".Trash-{os.getuid()}")
+        add_trash_item(trash, "added.txt", str(location / "added.txt"), "abc")
+        path = server_settings_file(jp_serverapp, tmp_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"volumes": [str(location)]}))
+        sources = await get_json(jp_fetch, "sources")
+        assert f"location:{trash}" in [source["id"] for source in sources]
+
+        path.write_text(json.dumps({"volumes": []}))
+
+        sources = await get_json(jp_fetch, "sources")
+        assert f"location:{trash}" not in [source["id"] for source in sources]
+
+class TestJson5Settings:
+    """A comment-bearing JSON5 settings file saved before the lab loads is monitored."""
+
+    @pytest.fixture
+    def jp_server_config(self, jp_server_config, tmp_path):
+        location = tmp_path / "json5-volume"
+        trash = make_trash(location / f".Trash-{os.getuid()}")
+        add_trash_item(trash, "j.txt", str(location / "j.txt"), "json5")
+        path = settings.settings_path(tmp_path / "user-settings")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "{\n"
+            "  // comment from the Settings Editor\n"
+            f'  "volumes": ["{location}"],\n'
+            "}\n"
+        )
+        return jp_server_config
+
+    async def test_acc_cli_126_volumes_setting_file_is_monitored_after_reload(
+        self, jp_fetch, jp_serverapp, tmp_path
+    ):
+        location = tmp_path / "json5-volume"
+        trash = location / f".Trash-{os.getuid()}"
+        assert Path(jp_serverapp.web_app.settings["trash_settings_dir"]) == (
+            tmp_path / "user-settings"
+        )
+
+        sources = await get_json(jp_fetch, "sources")
+
+        assert f"location:{trash}" in [source["id"] for source in sources]
+
+
+class TestSettingsVolumeUnion:
+    """The configured locations and the settings volumes together, listed once."""
+
+    @pytest.fixture
+    def jp_server_config(self, jp_server_config, tmp_path):
+        base_only = tmp_path / "base-only"
+        shared = tmp_path / "shared"
+        return {
+            **jp_server_config,
+            "TrashManagement": {
+                "locations": [str(base_only), str(shared)]
+            },
+        }
+
+    async def test_acc_cli_124_sources_union_base_config_and_settings_once(
+        self, jp_fetch, jp_serverapp, tmp_path
+    ):
+        base_only = tmp_path / "base-only"
+        shared = tmp_path / "shared"
+        settings_only = tmp_path / "settings-only"
+        root = Path(jp_serverapp.root_dir)
+        root_trash = make_trash(root / f".Trash-{os.getuid()}")
+        base_trash = make_trash(base_only / f".Trash-{os.getuid()}")
+        shared_trash = make_trash(shared / f".Trash-{os.getuid()}")
+        settings_trash = make_trash(settings_only / f".Trash-{os.getuid()}")
+        path = server_settings_file(jp_serverapp, tmp_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"volumes": [str(shared), str(settings_only)]}))
+
+        sources = await get_json(jp_fetch, "sources")
+
+        ids = [
+            source["id"]
+            for source in sources
+            if source["id"].startswith("location:")
+        ]
+        assert ids == [
+            f"location:{root_trash}",
+            f"location:{base_trash}",
+            f"location:{shared_trash}",
+            f"location:{settings_trash}",
+        ]
+        assert len(ids) == len(set(ids))

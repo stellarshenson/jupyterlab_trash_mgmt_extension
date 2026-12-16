@@ -21,9 +21,13 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "jupyter_server>=2.21,<3"
+    "jupyter_server>=2.21,<3",
+    "json5>=0.9,<1"
 ]
 dynamic = ["version", "description", "authors", "urls", "keywords"]
+
+[project.scripts]
+jupyterlab-trash = "jupyterlab_trash_mgmt_extension.cli:main"
 
 [project.optional-dependencies]
 dev = [
@@ -50,7 +54,6 @@ exclude = [
     ".github",
     "binder",
     ".claude",
-    ".agents",
     ".playwright-mcp",
     "docs",
     "tmp",
@@ -62,6 +65,7 @@ exclude = [
 "jupyterlab_trash_mgmt_extension/labextension" = "share/jupyter/labextensions/@stellarshenson/jupyterlab-trash-mgmt-extension"
 "install.json" = "share/jupyter/labextensions/@stellarshenson/jupyterlab-trash-mgmt-extension/install.json"
 "jupyter-config/server-config" = "etc/jupyter/jupyter_server_config.d"
+".agents/skills/jupyterlab-trash-mgmt-extension" = "share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension"
 
 [tool.hatch.build.hooks.version]
 path = "jupyterlab_trash_mgmt_extension/_version.py"
@@ -103,6 +107,8 @@ before-publish-assets = ["""python -c "import pathlib, pypiserver; [f.write_text
 ignore = ["W002"]
 
 [tool.pytest.ini_options]
+# tmp/ holds gitignored workflow scratch; test copies there are not the suite
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "tmp"]
 check_links_ignore = [
     "https://pepy.tech/.*",
     "https://static.pepy.tech/.*",

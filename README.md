@@ -50,19 +50,32 @@ pip uninstall jupyterlab_trash_mgmt_extension
 
 ## Configuration
 
-send2trash can put a deleted item into a trash folder at the top of another file system: `<folder>/.Trash-<uid>`, or `<folder>/.Trash/<uid>` when `.Trash` is a sticky directory that is not a symbolic link. The XDG trash (the main list) and the trash folder of the notebook root are always monitored. The server option `c.TrashManagement.locations` adds folders; the main list includes the items of each one's trash folder, and with Show Volumes on the panel shows it as a section after the notebook root, in option order, labelled with that folder.
+send2trash can put a deleted item into a trash folder at the top of another file system: `<folder>/.Trash-<uid>`, or `<folder>/.Trash/<uid>` when `.Trash` is a sticky directory that is not a symbolic link. The XDG trash (the main list) and the trash folder of the notebook root are always monitored. The server option `c.TrashManagement.locations` adds folders; the main list includes the items of each one's trash folder, and with Show Volumes on the panel shows it as a section after the notebook root, in option order, labelled with that folder. The `volumes` list in the Settings Editor under Trash Management adds folders to that base list (see [Command line and agent skill](#command-line-and-agent-skill)).
 
 - Default `[]`: the XDG trash and the notebook root only
 - `~` is expanded; a relative path resolves against the server `root_dir`
 - A folder with no trash folder gets no section
-- A folder that repeats the notebook root or the XDG trash gets no second section
+- A folder that repeats the notebook root, the XDG trash or another monitored folder gets no second section
 - No mount table is read and no mount below a folder is visited
-- A change needs a server restart
+- A change to `c.TrashManagement.locations` needs a server restart; a `volumes` change takes effect on the next request or reload
 
 Add folders in `jupyter_server_config.py`:
 
 ```python
 c.TrashManagement.locations = ['~/.cache', '/mnt/nas-shared']
+```
+
+## Command line and agent skill
+
+`jupyterlab-trash` manages the same trash directly on disk, with or without a running lab. Each command prints its action, output, flags and worked examples in `jupyterlab-trash --help` and `jupyterlab-trash <command> --help`.
+
+The monitored volumes are the built-in trashes, the notebook root, `c.TrashManagement.locations` and the `volumes` list in the Settings Editor under Trash Management. `jupyterlab-trash volume add PATH` and `jupyterlab-trash volume remove PATH` edit that list; changes take effect on the next request or reload, with no server restart. `jupyterlab-trash volume list` prints each volume's label, location and origin (`base config` or `extension settings`); a path in both is listed once.
+
+The agent skill lives at `.agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md` in the repository and at `share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md` in the wheel. Link it into the agent skill folders:
+
+```bash
+ln -s "$(python -c 'import sys; print(sys.prefix)')/share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension" ~/.agents/skills/jupyterlab-trash-mgmt-extension
+ln -s "$(python -c 'import sys; print(sys.prefix)')/share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension" ~/.claude/skills/jupyterlab-trash-mgmt-extension
 ```
 
 ---

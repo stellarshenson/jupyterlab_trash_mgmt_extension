@@ -15,13 +15,18 @@ def isolated_trashes(tmp_path, monkeypatch):
 
     HOME, and with it the XDG trash and any '~' location, and the homes root
     all lie under tmp_path; the server's default '.' location is its temporary
-    root_dir.
+    root_dir. The user settings and Jupyter config directories also lie under
+    tmp_path, so no test reads or writes the real user settings or config.
     """
     home = tmp_path / "home"
     home.mkdir(exist_ok=True)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     monkeypatch.setattr(routes, "HOMES_ROOT", tmp_path / "homes")
+    monkeypatch.setenv("JUPYTERLAB_SETTINGS_DIR", str(tmp_path / "user-settings"))
+    monkeypatch.setenv("JUPYTER_CONFIG_DIR", str(tmp_path / "config"))
+    monkeypatch.delenv("JUPYTER_SERVER_ROOT", raising=False)
+    monkeypatch.delenv("JUPYTER_CONFIG_PATH", raising=False)
 
 
 @pytest.fixture

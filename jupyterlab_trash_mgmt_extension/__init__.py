@@ -11,6 +11,7 @@ from traitlets import List, Unicode
 from traitlets.config import Configurable
 
 from .routes import resolve_locations, setup_route_handlers
+from .settings import user_settings_dir
 
 
 class TrashManagement(Configurable):
@@ -52,9 +53,10 @@ def _load_jupyter_server_extension(server_app):
         JupyterLab application instance
     """
     options = TrashManagement(parent=server_app)
-    server_app.web_app.settings['trash_locations'] = resolve_locations(
-        ['.'] + options.locations, server_app.root_dir
-    )
+    base = resolve_locations(['.'] + options.locations, server_app.root_dir)
+    server_app.web_app.settings['trash_locations'] = base
+    server_app.web_app.settings['trash_root_dir'] = server_app.root_dir
+    server_app.web_app.settings['trash_settings_dir'] = str(user_settings_dir(server_app))
     setup_route_handlers(server_app.web_app)
     name = "jupyterlab_trash_mgmt_extension"
     server_app.log.info(f"Registered {name} server extension")

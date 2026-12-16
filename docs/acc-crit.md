@@ -869,3 +869,131 @@ The Show Volumes section bands and how they fold
   - log: 2026-11-19T16:20:16Z @kj edited title "the band tooltip names the mountpoint of its volume" -> "the tooltip names the exact trash folder"; text "The tooltip of a section band names the mountpoint of the volume that holds that band's trash folder, so the volume behind a standardised label is visible: a trash on the root filesystem reads /, and one on another disk reads that disk's mountpoint." -> "The tooltip of a section band names the exact trash folder that band uses, as /home/lab/.local/share/Trash, and every row's tooltip ends with the same folder; a file deleted from the workspace but held in the home trash shows the home trash folder."; test "Hover a band and read its title; it names the mountpoint of the volume that holds the band's trash folder." -> "Hover a band or a row and read the tooltip: it names the exact trash folder, as /home/lab/.local/share/Trash."; evidence "The Galata case 'the band tooltip names the mountpoint of the volume holding its trash' passes at retry 0 in the full 40-case suite at 1.1.35; the installed routes.py carries volume_mountpoint and the band title ends with the mountpoint." -> "The Galata case 'the band tooltip names the exact trash folder' passes at retry 0 in the full 41-case suite at 1.1.37; the jest row cases assert 'Trash: <location>' in the merged list, the bands and the folder view."
   - log: 2026-11-19T16:20:16Z @kj mechanism updated "2026-11-18T18:54:03Z @kj the server resolves each trash folder's mountpoint by walking its ancestors to the first os.path.ismount path and sends it in the sources answer; the band label's title appends it" -> "the sources answer sends each trash folder as location; the band label title is that path and every row title ends with it"
 
+## Command line and skill `CLI`
+
+The shipped CLI and its agent skill, and the monitored volumes the settings list adds
+
+- log: 2026-12-16T18:20:46Z @kj category created
+
+- [x] `ACC-CLI-113-CLI-HELP` **CLI ships with full help** - HIGH; the extension installs a CLI on PATH; <cli> --help lists every subcommand and <cli> <command> --help names its action, output, flags and worked examples; an agent holding only the help runs every command
+  - evidence: pytest 194 passed: test_acc_cli_113_the_project_declares_the_command, every_command_help (8 commands), top_help_lists_every_subcommand_and_exit_codes, bare_call_exits_2; installed jupyterlab-trash --help exit 0 lists info restore delete empty volume
+  - test: install the wheel; run <cli> --help and every subcommand --help; each exits 0 and names every flag
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:46Z @kj added
+  - log: 2026-12-16T19:40:36Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-114-INFO` **Trash report command** - HIGH; a command reports the monitored trashes without changing them: each source with its item count and size, and each item with original path, type, size and deletion time
+  - evidence: pytest: test_acc_cli_114_info_matches_sources_and_list against GET sources and list, info_changes_nothing, info_path_prints_six_source_fields, sticky_trash_volume_resolves_by_unique_label, shared_label_reports_several_sources; 194 passed; Galata 41/41
+  - test: seed trashes; run the report; compare its sources and items with GET sources and GET list
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:50Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-115-RESTORE-FILE` **Restore a trashed file** - HIGH; a restore command returns a named trashed file to its original path and reports the path; the entry leaves the trash
+  - evidence: pytest: test_acc_cli_115_restore_file restores the file at its original path and removes the trash entry and trashinfo; 194 passed, 0 failed
+  - test: trash a file; restore it from the CLI; the original path holds the file and the trash no longer lists it
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:50Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-116-RESTORE-FOLDER` **Restore a trashed folder** - HIGH; a restore command returns a named trashed folder with its subfolders and files to its original path; the whole tree is restored and the entry leaves the trash
+  - evidence: pytest: test_acc_cli_116_restore_folder restores the folder tree at its original path and removes the trash entry and trashinfo; 194 passed, 0 failed
+  - test: trash a folder with a subfolder and files; restore it from the CLI; the tree is at the original path and the trash no longer lists it
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:50Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-117-RESTORE-NESTED` **Restore an item inside a trashed folder** - HIGH; a restore command restores a file or subfolder inside a trashed folder to its original location, recreating the parent path; the rest of the trashed folder stays in the trash
+  - evidence: pytest: test_acc_cli_117_restore_nested_file and restore_nested_subfolder restore the inner item with parents recreated while the rest of the trashed folder stays; 194 passed
+  - test: trash a folder holding two files; restore one file from the CLI; it is at its original path and the other file stays in the trash folder
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:50Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-118-DELETE-FILE` **Permanently delete a trashed file** - HIGH; a delete command permanently removes a named trashed file and reports it removed; the entry leaves the trash and cannot be restored
+  - evidence: pytest: test_acc_cli_118_delete_file removes the file permanently, reports it and clears the trash entry and trashinfo; 194 passed, 0 failed
+  - test: trash a file; delete it from the CLI; the trash lists nothing and the file is gone from disk
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:50Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-119-DELETE-FOLDER` **Permanently delete a trashed folder** - HIGH; a delete command permanently removes a named trashed folder with everything inside it; the trash no longer lists it
+  - evidence: pytest: test_acc_cli_119_delete_folder removes the folder with its subfolder and files and clears the trash entry; 194 passed, 0 failed
+  - test: trash a folder with a subfolder; delete it from the CLI; the folder and its contents are gone from the trash directory
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:51Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-120-EMPTY` **Empty the trash from the CLI** - HIGH; an empty command empties every monitored trash or only the named source without a prompt, printing each source's deleted count and the left count when the server reports it
+  - evidence: pytest: test_acc_cli_120_empty_source_and_all covers --source and all with per-source deleted counts and empty trashes; empty_prints_left_count_when_reported covers left_count; 194 passed
+  - test: seed two sources; empty one by name, then all; counts printed match the server report and the trashes are empty
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:51Z @kj added
+  - log: 2026-12-16T19:40:37Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-121-EMPTY-FAIL` **Empty reports a source it could not empty** - MEDIUM; a source that fails to empty prints its error on stderr, the command exits non-zero, and the entries it could not remove stay in the trash
+  - evidence: pytest: test_acc_cli_121_empty_reports_a_source_that_fails gives exit 1, stderr naming the source and Permission denied, the other source emptied, failed entries kept; 194 passed
+  - test: make one source unreadable or renamed mid-run; empty all; stderr names the source and the exit status is non-zero; the rest emptied
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:51Z @kj added
+  - log: 2026-12-16T19:40:38Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-122-VOLUME-ADD` **Add a monitored volume** - HIGH; a volume add command adds a trash location to the extension settings list; the panel and the CLI then list that location's trash as a source
+  - evidence: pytest: test_acc_cli_122_volume_add_writes_settings_and_lists_source preserves other keys and lists the source; test_routes test_acc_cli_122_settings_volume_is_a_source_without_restart; 194 passed
+  - test: create a .Trash-<uid> folder at a new mount; run volume add for it; GET sources and the panel's bands list it
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:55Z @kj added
+  - log: 2026-12-16T19:40:38Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-123-VOLUME-REMOVE` **Remove a monitored volume** - HIGH; a volume remove command removes a location from the extension settings list and its trash stops being monitored; a location fixed by the base config cannot be removed and stays monitored
+  - evidence: pytest: test_acc_cli_123_volume_remove_removes_settings_and_source, volume_remove_refuses_base_location, test_routes test_acc_cli_123_settings_volume_removed_is_no_longer_a_source; 194 passed
+  - test: add a volume, then remove it; GET sources drops it; removing a base-config location answers an error and it stays
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:55Z @kj added
+  - log: 2026-12-16T19:40:38Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-124-VOLUME-UNION` **Settings volumes add to the fixed locations** - HIGH; the monitored volumes are the fixed locations from the JupyterLab base config, c.TrashManagement.locations and the built-in trashes, plus the extension settings list; a path in both is listed once
+  - evidence: pytest: test_routes test_acc_cli_124_sources_union_base_config_and_settings_once lists the ordered union once; test_cli test_acc_cli_124_volume_list_dedups_shared_path and merge_locations_dedups_equivalent_paths; 194 passed
+  - test: set one location in the server config and one in the settings, and one in both; GET sources lists the union with the duplicate once
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:55Z @kj added
+  - log: 2026-12-16T19:40:42Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-125-VOLUME-LIST` **List monitored volumes with their origin** - MEDIUM; a volume list command prints every monitored location, its source label and whether it comes from the base config or the extension settings
+  - evidence: pytest: test_acc_cli_125_volume_list_names_label_and_origin asserts three fields per row with WORKSPACE, base config and extension settings origins; 194 passed
+  - test: with one base and one settings volume, run volume list; each row names its origin
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:55Z @kj added
+  - log: 2026-12-16T19:40:42Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-126-VOLUME-SETTING` **Volumes setting is editable in Settings** - HIGH; the extension's JupyterLab settings carry the monitored volumes list; a path saved there is monitored after a lab reload without a server config change
+  - evidence: pytest: test_acc_cli_126_schema_declares_volumes_list, built_labextension_carries_schema, test_routes test_acc_cli_126_volumes_setting_file_is_monitored_after_reload; make build carries schema/plugin.json byte-identical; Galata 41/41
+  - test: add a path to the volumes setting in the Settings Editor; reload the lab; GET sources lists the location
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:56Z @kj added
+  - log: 2026-12-16T19:40:42Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-127-FAIL` **A failed CLI action changes nothing** - MEDIUM; a command that fails, as a restore onto an existing path, an item outside the trash or an unknown item, prints the reason on stderr, exits non-zero, and leaves every trash entry in place
+  - evidence: pytest: test_acc_cli_127_restore_onto_existing_path_changes_nothing, restore_into_read_only_parent_changes_nothing, restore_onto_parent_file_changes_nothing, delete_unknown_item_changes_nothing, item_outside_trash_changes_nothing, unknown_source_changes_nothing; 194 passed
+  - test: run restore onto an occupied path, delete with an unknown item and a ../ path; each exits non-zero, names the reason, and the trash is unchanged
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:56Z @kj added
+  - log: 2026-12-16T19:40:42Z @kj closed: verified: pytest 194 passed, slow suite SHIP
+- [x] `ACC-CLI-128-SKILL` **Agent skill for the CLI** - HIGH; the repository ships .agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md named jupyterlab-trash-mgmt-extension, under 30 lines in the caveman style: what the CLI is, read --help first, and only the rules the help cannot enforce, with no command or flag list
+  - evidence: wc -l SKILL.md 22 lines, caveman style, reads --help first, no command or flag list; pytest test_acc_cli_128_skill_is_named_short_and_points_at_help; 194 passed
+  - test: count the lines of the SKILL.md file and read it: under 30, terse, points at --help, lists no command or flag
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:20:56Z @kj added
+  - log: 2026-12-16T19:40:42Z @kj closed: verified: skill valid, pytest 194 passed
+- [x] `ACC-CLI-129-SKILL-SHIP` **Skill in the wheel and README** - MEDIUM; the wheel carries the skill at share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md and the README names where the skill is
+  - evidence: pytest test_acc_cli_129_skill_in_wheel_and_readme; unzip -l the 1.1.39 wheel lists share/jupyter/agents/skills/jupyterlab-trash-mgmt-extension/SKILL.md; installed copy matches the repo byte for byte
+  - test: unzip -l the wheel shows the SKILL.md path; README names the skill location
+  - test-tags: INTEGRATION
+  - log: 2026-12-16T18:20:56Z @kj added
+  - log: 2026-12-16T19:40:42Z @kj closed: verified: wheel and README carry the skill
+- [x] `ACC-CLI-130-SKILL-IMPROVE` **Shipped skill carries its improve-skill certificate** - MEDIUM; the shipped SKILL.md was put through the improve-skill procedure: its last line is the certificate HTML comment recording the date and via improve-skill, and the skill-creator quick_validate script prints Skill is valid! for the skill directory
+  - evidence: quick_validate.py prints Skill is valid! exit 0; SKILL.md last line is the improved certificate for 2026-12-16 with via improve-skill and benchmark n/a (not-requested)
+  - test: run quick_validate.py from the skill-creator plugin on .agents/skills/jupyterlab-trash-mgmt-extension; read the last line of SKILL.md for the improved certificate
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:25:27Z @kj added
+  - log: 2026-12-16T19:40:43Z @kj closed: verified: quick_validate valid, certificate stamped
+- [x] `ACC-CLI-131-SKILL-TRIGGER` **Skill description names when to use it** - MEDIUM; the skill description is third person, under 1024 characters, states what the CLI does and lists the literal triggers: trash contents, restore a deleted file or folder, permanently delete a trashed item, empty a trash, add or remove a monitored trash volume
+  - evidence: description 274 characters, third person, what the CLI does plus Use when, with all five literal triggers: trash contents, restore a deleted file or folder, permanently delete a trashed item, empty a trash, add or remove a monitored trash volume
+  - test: read the description in the SKILL.md frontmatter; count the characters; each trigger appears
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:25:27Z @kj added
+  - log: 2026-12-16T19:40:43Z @kj closed: verified: description read and counted
+- [x] `ACC-CLI-132-SKILL-LEAN` **Skill body passes the improve-skill lean pass** - MEDIUM; the SKILL.md body follows the improve-skill style: imperative lines with one fact each, the why kept where an agent would act differently, no rule stated twice, no ALL-CAPS mandate without a reason, no command reference, no flag list, no error table, and forward-slash paths
+  - evidence: audit of the 9-rule body: imperative lines, reasons kept, no rule twice, no ALL-CAPS mandate, no command reference, no flag list, no error table, forward-slash paths; 210 words; 194 passed
+  - test: read the SKILL.md body against the improve-skill audit list: each line carries a rule, path or why; no fact appears twice
+  - test-tags: MANUAL
+  - log: 2026-12-16T18:25:38Z @kj added
+  - log: 2026-12-16T18:51:55Z @kj edited text "the SKILL.md body follows the improve-skill style: imperative lines with one fact each, the why kept where an agent would act differently, no rule stated twice, no ALL-CAPS mandate without a reason, no command or flag reference, and forward-slash paths" -> "the SKILL.md body follows the improve-skill style: imperative lines with one fact each, the why kept where an agent would act differently, no rule stated twice, no ALL-CAPS mandate without a reason, no command reference, no flag list, no error table, and forward-slash paths"
+  - log: 2026-12-16T19:40:43Z @kj closed: verified: improve-skill audit, pytest 194 passed
+
