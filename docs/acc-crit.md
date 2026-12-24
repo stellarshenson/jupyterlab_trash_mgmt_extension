@@ -322,12 +322,13 @@ Makefile, project template, dependency versions and CI
   - mechanism: 2026-10-13T21:21:27Z @kj Makefile 1.41 and later install with `jlpm` only and never write `package-lock.json`
   - log: 2026-10-13T21:21:27Z @kj added
   - log: 2026-10-13T21:28:48Z @kj closed: verified: `package-lock.json` removed
-- [x] `ACC-BUILD-44` **Template version** - HIGH; `_commit` in `.copier-answers.yml` is `v4.6.5`, the newest release tag of `jupyterlab/extension-template` on 2026-10-13
-  - evidence: `grep _commit .copier-answers.yml` prints `_commit: v4.6.5`
-  - test: `grep _commit .copier-answers.yml` prints `v4.6.5`
+- [x] `ACC-BUILD-44` **Template version** - HIGH; `_commit` in `.copier-answers.yml` is `v4.7.0`, the newest release tag of `jupyterlab/extension-template` on 2026-12-24
+  - evidence: `grep _commit .copier-answers.yml` prints `_commit: v4.7.0`; `git ls-remote --tags` of the template repository lists `v4.7.0` as the highest tag on 2026-12-24
+  - test: `grep _commit .copier-answers.yml` prints `v4.7.0`
   - test-tags: MANUAL
   - log: 2026-10-13T21:21:27Z @kj added
   - log: 2026-10-13T21:28:48Z @kj closed: verified: `copier update` applied
+  - log: 2026-12-24T16:24:29Z @kj edited text "`_commit` in `.copier-answers.yml` is `v4.6.5`, the newest release tag of `jupyterlab/extension-template` on 2026-10-13" -> "`_commit` in `.copier-answers.yml` is `v4.7.0`, the newest release tag of `jupyterlab/extension-template` on 2026-12-24"; test "`grep _commit .copier-answers.yml` prints `v4.6.5`" -> "`grep _commit .copier-answers.yml` prints `v4.7.0`"; evidence "`grep _commit .copier-answers.yml` prints `_commit: v4.6.5`" -> "`grep _commit .copier-answers.yml` prints `_commit: v4.7.0`; `git ls-remote --tags` of the template repository lists `v4.7.0` as the highest tag on 2026-12-24"
 - [x] `ACC-BUILD-45` **Template update keeps release settings** - HIGH; after the template update `check-release.yml` still carries `steps_to_skip: "build-changelog"` and `RH_SINCE_LAST_STABLE`
   - evidence: the grep in the test line prints 2 after the template update
   - test: `grep -c -e build-changelog -e RH_SINCE_LAST_STABLE .github/workflows/check-release.yml` prints 2
