@@ -303,12 +303,13 @@ Entering a trashed folder and acting on the rows inside it
 
 Makefile, project template, dependency versions and CI
 
-- [x] `ACC-BUILD-41` **Canonical Makefile** - HIGH; project `Makefile` is byte-identical to `../@utils/jupyterlab-extensions/Makefile` version 1.45
-  - evidence: `diff Makefile ../@utils/jupyterlab-extensions/Makefile` printed nothing on 2026-10-13; line 1 reads version 1.45
+- [x] `ACC-BUILD-41` **Canonical Makefile** - HIGH; project `Makefile` is byte-identical to `../@utils/jupyterlab-extensions/Makefile` version 1.50
+  - evidence: `diff Makefile ../@utils/jupyterlab-extensions/Makefile` printed nothing on 2026-12-24; line 1 reads version 1.50
   - test: `diff Makefile ../@utils/jupyterlab-extensions/Makefile` prints nothing
   - test-tags: MANUAL
   - log: 2026-10-13T21:21:27Z @kj added
   - log: 2026-10-13T21:28:48Z @kj closed: verified: Makefile copied from @utils
+  - log: 2026-12-24T16:58:43Z @kj edited text "project `Makefile` is byte-identical to `../@utils/jupyterlab-extensions/Makefile` version 1.45" -> "project `Makefile` is byte-identical to `../@utils/jupyterlab-extensions/Makefile` version 1.50"; evidence "`diff Makefile ../@utils/jupyterlab-extensions/Makefile` printed nothing on 2026-10-13; line 1 reads version 1.45" -> "`diff Makefile ../@utils/jupyterlab-extensions/Makefile` printed nothing on 2026-12-24; line 1 reads version 1.50"
 - [x] `ACC-BUILD-42` **Project-local node environment ignored** - MEDIUM; `.nodeenv/` is ignored by git, prettier and eslint
   - evidence: with `.nodeenv/` present `git status --short` lists no `.nodeenv` path and `jlpm lint:check` exits 0
   - test: with `.nodeenv/` present, `git status --short` and `jlpm lint:check` do not report it
