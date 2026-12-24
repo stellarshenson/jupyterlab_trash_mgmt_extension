@@ -36,7 +36,7 @@ A dedicated left panel for managing your JupyterLab trash. See what's taking up 
 
 ## Installation
 
-Requires JupyterLab 4.6 or higher.
+Requires JupyterLab 4.7.0 or higher.
 
 ```bash
 pip install jupyterlab_trash_mgmt_extension
