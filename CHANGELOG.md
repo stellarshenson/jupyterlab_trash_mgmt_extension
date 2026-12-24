@@ -2,6 +2,18 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## [1.1.42] - 2026-12-24
+
+### Changed
+
+- The extension requires JupyterLab 4.7.0 or higher, before it was 4.6
+- The server extension requires `json5` 0.17 or higher, before it was 0.9
+- Upgrade to extension template v4.7.0 and Makefile 1.50, with the dependencies on the JupyterLab 4.7 line
+
+### Fixed
+
+- The conda-forge link in `RELEASE.md` points at its current address
+
 ## [1.1.40] - 2026-12-16
 
 ### Added
